@@ -1,0 +1,201 @@
+/* Your Name — Photography
+   Small, dependency-free script: reveals, tone shifts, menu, slow scroll, lightbox. */
+
+(() => {
+  const body = document.body;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* ---------- images fade in once they've loaded ---------- */
+  document.querySelectorAll(".frame__btn img").forEach((img) => {
+    const done = () => img.classList.add("is-loaded");
+    if (img.complete && img.naturalWidth) done();
+    else img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  const revealer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        revealer.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
+  );
+  document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
+
+  /* ---------- paper tone + section label follow the reader ---------- */
+  const label = document.querySelector(".wordmark__section");
+  const sections = document.querySelectorAll("[data-tone]:not(body)");
+  const toneWatcher = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const s = entry.target;
+        body.dataset.tone = s.dataset.tone;
+        const text = s.dataset.label || "";
+        if (text) {
+          label.textContent = text;
+          label.classList.add("is-on");
+        } else {
+          label.classList.remove("is-on");
+        }
+      });
+    },
+    // a thin band across the middle of the screen decides "where we are"
+    { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+  );
+  sections.forEach((s) => toneWatcher.observe(s));
+
+  const onScroll = () => body.classList.toggle("is-scrolled", window.scrollY > 40);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* ---------- slow, eased scrolling for in-page links ---------- */
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let scrollAnim = null;
+
+  function slowScrollTo(targetY) {
+    if (reduceMotion) {
+      window.scrollTo(0, targetY);
+      return;
+    }
+    cancelAnimationFrame(scrollAnim);
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    // unhurried: longer trips take a little longer, within reason
+    const duration = Math.min(2200, Math.max(1000, Math.abs(distance) * 0.45));
+    let start = null;
+
+    const stopOnInput = () => cancelAnimationFrame(scrollAnim);
+    window.addEventListener("wheel", stopOnInput, { passive: true, once: true });
+    window.addEventListener("touchstart", stopOnInput, { passive: true, once: true });
+
+    const step = (now) => {
+      if (start === null) start = now;
+      const t = Math.min(1, (now - start) / duration);
+      window.scrollTo(0, startY + distance * ease(t));
+      if (t < 1) scrollAnim = requestAnimationFrame(step);
+    };
+    scrollAnim = requestAnimationFrame(step);
+  }
+
+  document.querySelectorAll("a[data-scroll]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const id = link.getAttribute("href");
+      const target = id === "#top" ? document.body : document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+
+      const wasOpen = body.classList.contains("menu-open");
+      if (wasOpen) closeMenu();
+
+      const y = id === "#top" ? 0 : target.getBoundingClientRect().top + window.scrollY;
+      // let the menu fade a moment before the page starts to move
+      setTimeout(() => slowScrollTo(y), wasOpen ? 350 : 0);
+      history.replaceState(null, "", id === "#top" ? location.pathname : id);
+    });
+  });
+
+  /* ---------- menu ---------- */
+  const menu = document.getElementById("menu");
+  const toggle = document.querySelector(".menu-toggle");
+  const toggleLabel = document.querySelector(".menu-toggle__label");
+
+  function openMenu() {
+    body.classList.add("menu-open", "is-locked");
+    toggle.setAttribute("aria-expanded", "true");
+    menu.setAttribute("aria-hidden", "false");
+    toggleLabel.textContent = "close";
+    setTimeout(() => menu.querySelector("a")?.focus({ preventScroll: true }), 400);
+  }
+  function closeMenu() {
+    body.classList.remove("menu-open", "is-locked");
+    toggle.setAttribute("aria-expanded", "false");
+    menu.setAttribute("aria-hidden", "true");
+    toggleLabel.textContent = "menu";
+  }
+  toggle.addEventListener("click", () =>
+    body.classList.contains("menu-open") ? closeMenu() : openMenu()
+  );
+
+  /* ---------- lightbox ---------- */
+  const frames = Array.from(document.querySelectorAll(".frame"));
+  const box = document.querySelector(".lightbox");
+  const boxImg = box.querySelector(".lightbox__img");
+  const boxCap = box.querySelector(".lightbox__caption");
+  let current = -1;
+  let lastFocus = null;
+
+  function show(index) {
+    current = (index + frames.length) % frames.length;
+    const frame = frames[current];
+    const img = frame.querySelector("img");
+    const series = frame.closest(".series").querySelector(".series__title").textContent;
+    const cap = frame.querySelector("figcaption").textContent.trim();
+
+    boxImg.classList.remove("is-shown");
+    setTimeout(() => {
+      boxImg.src = img.currentSrc || img.src;
+      boxImg.alt = img.alt;
+      boxCap.textContent = `${series} · ${cap}`;
+      const reveal = () => boxImg.classList.add("is-shown");
+      if (boxImg.complete) requestAnimationFrame(reveal);
+      else boxImg.onload = reveal;
+    }, box.classList.contains("is-open") ? 400 : 0);
+  }
+
+  function openBox(index) {
+    lastFocus = document.activeElement;
+    show(index);
+    box.classList.add("is-open");
+    box.setAttribute("aria-hidden", "false");
+    body.classList.add("is-locked");
+    box.querySelector(".lightbox__close").focus({ preventScroll: true });
+  }
+  function closeBox() {
+    box.classList.remove("is-open");
+    box.setAttribute("aria-hidden", "true");
+    body.classList.remove("is-locked");
+    boxImg.classList.remove("is-shown");
+    lastFocus?.focus({ preventScroll: true });
+  }
+
+  frames.forEach((frame, i) =>
+    frame.querySelector(".frame__btn").addEventListener("click", () => openBox(i))
+  );
+  box.querySelector(".lightbox__close").addEventListener("click", closeBox);
+  box.querySelector(".lightbox__prev").addEventListener("click", () => show(current - 1));
+  box.querySelector(".lightbox__next").addEventListener("click", () => show(current + 1));
+  box.addEventListener("click", (e) => {
+    if (e.target === box) closeBox();
+  });
+
+  // swipe on phones
+  let touchX = null;
+  box.addEventListener("touchstart", (e) => (touchX = e.touches[0].clientX), { passive: true });
+  box.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    touchX = null;
+  });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", (e) => {
+    if (box.classList.contains("is-open")) {
+      if (e.key === "Escape") closeBox();
+      if (e.key === "ArrowRight") show(current + 1);
+      if (e.key === "ArrowLeft") show(current - 1);
+      return;
+    }
+    if (e.key === "Escape" && body.classList.contains("menu-open")) {
+      closeMenu();
+      toggle.focus();
+    }
+  });
+})();

@@ -12,8 +12,8 @@
   --cream-city:   #F0EDF0;   /* dusk over the city   */
 
   /* haze that drifts behind the page (see .atmosphere below) */
-  --haze-1: #CFDCE7;
-  --haze-2: #DCDDE8;
+  --haze-1: #BCCFE0;
+  --haze-2: #D2D3E4;
 
   /* ink */
   --ink:       #33363A;      /* cool charcoal */
@@ -60,15 +60,15 @@ body {
 }
 
 /* the paper shifts its tone gently as you move between series */
-body[data-tone="layers"] { --bg: var(--cream-layers); --haze-1: #C6D7E5; --haze-2: #D6DEE8; }
-body[data-tone="spring"] { --bg: var(--cream-spring); --haze-1: #E6D6E1; --haze-2: #D9DAE9; }
-body[data-tone="city"]   { --bg: var(--cream-city);   --haze-1: #DDD3DD; --haze-2: #D3D9E3; }
+body[data-tone="layers"] { --bg: var(--cream-layers); --haze-1: #B5CBDF; --haze-2: #C9D5E3; }
+body[data-tone="spring"] { --bg: var(--cream-spring); --haze-1: #E3C9D8; --haze-2: #CFD0E6; }
+body[data-tone="city"]   { --bg: var(--cream-city);   --haze-1: #D6C6D5; --haze-2: #C7D0DE; }
 
 /* ---------- atmosphere: slow drifting haze + a whisper of film grain ----------
    Both sit behind the content (z-index -1), so they never cover the photographs. */
 
-@property --haze-1 { syntax: "<color>"; inherits: true; initial-value: #CFDCE7; }
-@property --haze-2 { syntax: "<color>"; inherits: true; initial-value: #DCDDE8; }
+@property --haze-1 { syntax: "<color>"; inherits: true; initial-value: #BCCFE0; }
+@property --haze-2 { syntax: "<color>"; inherits: true; initial-value: #D2D3E4; }
 body { transition: background-color 2.2s var(--ease), --haze-1 3s var(--ease), --haze-2 3s var(--ease); }
 
 body::before {
@@ -78,26 +78,37 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(38vmax 26vmax at 22% 30%, var(--haze-1), transparent 70%),
-    radial-gradient(34vmax 24vmax at 78% 68%, var(--haze-2), transparent 70%),
-    radial-gradient(26vmax 18vmax at 60% 12%, var(--haze-2), transparent 70%);
-  opacity: 0.7;
-  animation: haze-drift 70s ease-in-out infinite alternate;
+    radial-gradient(44vmax 30vmax at 20% 30%, var(--haze-1), transparent 72%),
+    radial-gradient(40vmax 28vmax at 80% 66%, var(--haze-2), transparent 72%),
+    radial-gradient(30vmax 20vmax at 58% 10%, var(--haze-2), transparent 72%),
+    radial-gradient(34vmax 22vmax at 40% 92%, var(--haze-1), transparent 72%);
+  opacity: 1;
+  animation: haze-drift 48s ease-in-out infinite alternate;
 }
 @keyframes haze-drift {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(-6vmax, 3vmax, 0) scale(1.08); }
-  100% { transform: translate3d(5vmax, -4vmax, 0) scale(1.02); }
+  50%  { transform: translate3d(-9vmax, 5vmax, 0) scale(1.12); }
+  100% { transform: translate3d(8vmax, -6vmax, 0) scale(1.04); }
 }
 
 body::after {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -50%;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.21  0 0 0 0 0.23  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.32;
+  animation: grain 1.2s steps(6) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.17  0 0 0 0 0.2  1.8 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-3%, 2%); }
+  40%  { transform: translate(2%, -3%); }
+  60%  { transform: translate(-2%, -1%); }
+  80%  { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
 }
 
 /* ---------- petals: a few drift down through "soft spring" ---------- */
@@ -698,5 +709,5 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
   }
   .reveal, .frame__btn img { opacity: 1 !important; transform: none !important; }
   .petals { display: none; }
-  body::before { animation: none; }
+  body::before, body::after { animation: none; }
 }

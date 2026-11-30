@@ -144,7 +144,7 @@
     })
   );
 
-  // specks of light floating up through the intro
+  // specks of light floating up through the intro, and again at the end of the page
   const motes = () =>
     el("mote", {
       x: `${rand(0, 100)}%`, s: `${rand(5, 11)}px`, o: rand(0.6, 1).toFixed(2),
@@ -152,6 +152,7 @@
       dur: `${rand(14, 26)}s`, delay: `${-rand(0, 26)}s`,
     });
   ambient(document.querySelector(".intro"), "motes", small ? 10 : 18, motes);
+  ambient(document.getElementById("contact"), "motes", small ? 8 : 14, motes);
 
   /* ---------- menu ---------- */
   const menu = document.getElementById("menu");

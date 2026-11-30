@@ -17,8 +17,8 @@
 
   /* ink */
   --ink:       #33363A;      /* cool charcoal */
-  --ink-soft:  #63676C;
-  --ink-faint: #999DA2;
+  --ink-soft:  #52565C;
+  --ink-faint: #686C72;      /* still quiet, but readable (4.5:1 on every background) */
   --hairline:  rgba(51, 54, 58, 0.14);
 
   /* accents pulled from the photographs */
@@ -165,7 +165,7 @@ body::after {
   100% { transform: translate3d(100vw, 0, 0) scale(1, 1); }
 }
 
-/* light motes — intro: specks of light floating up through the air */
+/* light motes — intro and contact: specks of light floating up through the air */
 .mote {
   position: absolute;
   bottom: -10px;
@@ -186,7 +186,8 @@ body::after {
 }
 
 /* the name comes slowly into focus, like haze clearing */
-.intro__name.is-visible { animation: unhaze 2.8s var(--ease) 120ms both; }
+.intro__name.is-visible,
+.contact__title.is-visible { animation: unhaze 2.8s var(--ease) 120ms both; }
 @keyframes unhaze {
   from { filter: blur(10px); letter-spacing: 0.06em; }
   to   { filter: blur(0);    letter-spacing: -0.01em; }
@@ -254,7 +255,23 @@ button {
   opacity: 0;
   transition: opacity 1.2s var(--ease), background 2.2s var(--ease);
 }
-body.is-scrolled .site-header::before { opacity: 0.92; }
+/* no full-width veil over the photos; small frosted tabs sit behind the
+   name and the menu button instead, once you've scrolled */
+.wordmark,
+.site-header .menu-toggle {
+  padding: 0.45rem 0.95rem;
+  margin: -0.45rem -0.95rem;
+  border-radius: 999px;
+  transition: background-color 0.9s var(--ease), box-shadow 0.9s var(--ease),
+              -webkit-backdrop-filter 0.9s var(--ease), backdrop-filter 0.9s var(--ease);
+}
+body.is-scrolled:not(.menu-open) .wordmark,
+body.is-scrolled:not(.menu-open) .site-header .menu-toggle {
+  background: rgba(238, 241, 244, 0.72);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow: 0 1px 0 rgba(51, 54, 58, 0.06);
+}
 
 .wordmark {
   font-family: var(--serif);
@@ -762,6 +779,6 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
   }
   .reveal, .frame__btn img { opacity: 1 !important; transform: none !important; }
   .ambient { display: none; }
-  .intro__name.is-visible { animation: none; }
+  .intro__name.is-visible, .contact__title.is-visible { animation: none; }
   body::before, body::after { animation: none; }
 }

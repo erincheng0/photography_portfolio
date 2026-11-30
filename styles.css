@@ -5,10 +5,15 @@
 
 :root {
   /* paper */
-  --cream:        #F2F3F1;   /* cool, neutral paper */
-  --cream-layers: #EFF1F0;   /* a breath of slate   */
-  --cream-spring: #F4F3F2;   /* barely warm         */
-  --cream-city:   #EDEFF1;   /* a touch bluer       */
+  /* paper: very pale versions of the haze in each series */
+  --cream:        #EEF1F4;   /* pale morning sky     */
+  --cream-layers: #E9EFF4;   /* mountain mist        */
+  --cream-spring: #F0EFF4;   /* lavender-grey sky    */
+  --cream-city:   #F0EDF0;   /* dusk over the city   */
+
+  /* haze that drifts behind the page (see .atmosphere below) */
+  --haze-1: #CFDCE7;
+  --haze-2: #DCDDE8;
 
   /* ink */
   --ink:       #33363A;      /* cool charcoal */
@@ -17,9 +22,9 @@
   --hairline:  rgba(51, 54, 58, 0.14);
 
   /* accents pulled from the photographs */
-  --blue: #8A9BAE;           /* dusty blue  */
-  --rose: #C49A97;           /* faded rose  */
-  --gold: #BFA57A;           /* pale gold   */
+  --blue: #9A8C9E;           /* dusk mauve (the dense city)  */
+  --rose: #C097A8;           /* blossom pink (soft spring)   */
+  --gold: #7F9AB0;           /* mist blue (layers)           */
   --accent: var(--gold);
 
   --serif: "Cormorant Garamond", "EB Garamond", Georgia, serif;
@@ -55,9 +60,73 @@ body {
 }
 
 /* the paper shifts its tone gently as you move between series */
-body[data-tone="layers"] { --bg: var(--cream-layers); }
-body[data-tone="spring"] { --bg: var(--cream-spring); }
-body[data-tone="city"]   { --bg: var(--cream-city); }
+body[data-tone="layers"] { --bg: var(--cream-layers); --haze-1: #C6D7E5; --haze-2: #D6DEE8; }
+body[data-tone="spring"] { --bg: var(--cream-spring); --haze-1: #E6D6E1; --haze-2: #D9DAE9; }
+body[data-tone="city"]   { --bg: var(--cream-city);   --haze-1: #DDD3DD; --haze-2: #D3D9E3; }
+
+/* ---------- atmosphere: slow drifting haze + a whisper of film grain ----------
+   Both sit behind the content (z-index -1), so they never cover the photographs. */
+
+@property --haze-1 { syntax: "<color>"; inherits: true; initial-value: #CFDCE7; }
+@property --haze-2 { syntax: "<color>"; inherits: true; initial-value: #DCDDE8; }
+body { transition: background-color 2.2s var(--ease), --haze-1 3s var(--ease), --haze-2 3s var(--ease); }
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 26vmax at 22% 30%, var(--haze-1), transparent 70%),
+    radial-gradient(34vmax 24vmax at 78% 68%, var(--haze-2), transparent 70%),
+    radial-gradient(26vmax 18vmax at 60% 12%, var(--haze-2), transparent 70%);
+  opacity: 0.7;
+  animation: haze-drift 70s ease-in-out infinite alternate;
+}
+@keyframes haze-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-6vmax, 3vmax, 0) scale(1.08); }
+  100% { transform: translate3d(5vmax, -4vmax, 0) scale(1.02); }
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.21  0 0 0 0 0.23  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- petals: a few drift down through "soft spring" ---------- */
+
+#soft-spring { position: relative; overflow: hidden; }
+#soft-spring > :not(.petals) { position: relative; z-index: 1; }
+.petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.petal {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  width: var(--s);
+  height: calc(var(--s) * 0.7);
+  border-radius: 80% 10% 80% 10%;
+  background: linear-gradient(135deg, #EBC4D3, #D9A8BC);
+  opacity: 0;
+  animation: petal-fall var(--dur) linear var(--delay) infinite;
+  animation-play-state: paused;
+}
+.petals.is-active .petal { animation-play-state: running; }
+@keyframes petal-fall {
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
+  8%   { opacity: 0.7; }
+  25%  { transform: translate3d(calc(var(--sway) * 1), calc(var(--fall) * 0.25), 0) rotate(80deg); }
+  50%  { transform: translate3d(calc(var(--sway) * -0.6), calc(var(--fall) * 0.5), 0) rotate(170deg); }
+  75%  { transform: translate3d(calc(var(--sway) * 0.8), calc(var(--fall) * 0.75), 0) rotate(260deg); }
+  92%  { opacity: 0.55; }
+  100% { opacity: 0;    transform: translate3d(0, var(--fall), 0) rotate(340deg); }
+}
 
 body.is-locked { overflow: hidden; }
 
@@ -83,7 +152,7 @@ button {
   outline-offset: 6px;
 }
 
-::selection { background: rgba(196, 154, 151, 0.28); }
+::selection { background: rgba(192, 151, 168, 0.28); }
 
 .skip {
   position: fixed;
@@ -409,6 +478,7 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
 }
 .frame.is-visible .frame__btn img.is-loaded { transform: scale(1); opacity: 1; }
 .frame__btn:hover img { filter: brightness(1.03) saturate(1.04); }
+.frame.is-visible .frame__btn:hover img.is-loaded { transform: scale(1.025); }
 
 .frame figcaption {
   margin-top: 0.9rem;
@@ -540,7 +610,7 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
   display: grid;
   place-items: center;
   padding: 5rem clamp(1rem, 7vw, 7rem) 4rem;
-  background: rgba(242, 243, 241, 0.97);
+  background: rgba(238, 241, 244, 0.97);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.9s var(--ease), visibility 0s linear 0.9s;
@@ -627,4 +697,6 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
     animation: none !important;
   }
   .reveal, .frame__btn img { opacity: 1 !important; transform: none !important; }
+  .petals { display: none; }
+  body::before { animation: none; }
 }

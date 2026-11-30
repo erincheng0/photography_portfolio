@@ -101,6 +101,32 @@
     });
   });
 
+  /* ---------- petals drifting through "soft spring" ---------- */
+  const spring = document.getElementById("soft-spring");
+  if (spring && !reduceMotion) {
+    const layer = document.createElement("div");
+    layer.className = "petals";
+    layer.setAttribute("aria-hidden", "true");
+    const count = window.innerWidth < 760 ? 7 : 14;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("span");
+      p.className = "petal";
+      p.style.setProperty("--x", `${Math.random() * 100}%`);
+      p.style.setProperty("--s", `${11 + Math.random() * 8}px`);
+      p.style.setProperty("--sway", `${30 + Math.random() * 60}px`);
+      p.style.setProperty("--dur", `${16 + Math.random() * 14}s`);
+      p.style.setProperty("--delay", `${-Math.random() * 30}s`);
+      layer.appendChild(p);
+    }
+    spring.prepend(layer);
+    const setFall = () => layer.style.setProperty("--fall", `${spring.offsetHeight + 40}px`);
+    setFall();
+    window.addEventListener("resize", setFall, { passive: true });
+    // only animate while the section is on screen
+    new IntersectionObserver(([e]) => layer.classList.toggle("is-active", e.isIntersecting))
+      .observe(spring);
+  }
+
   /* ---------- menu ---------- */
   const menu = document.getElementById("menu");
   const toggle = document.querySelector(".menu-toggle");

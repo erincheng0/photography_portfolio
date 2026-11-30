@@ -102,7 +102,7 @@
     });
   });
 
-  /* ---------- ambient details: petals, mist, light motes ---------- */
+  /* ---------- ambient details: petals, mist, birds, light motes ---------- */
   const rand = (a, b) => a + Math.random() * (b - a);
   const small = window.innerWidth < 760;
 
@@ -143,6 +143,17 @@
       dur: `${rand(40, 65)}s`, delay: `${-rand(0, 65)}s`,
     })
   );
+
+  // a few abstract birds gliding across "layers", above the mist
+  ambient(document.getElementById("layers"), "birds", small ? 2 : 4, () => {
+    const b = el("bird", {
+      y: `${rand(6, 85)}%`, s: `${rand(24, 38)}px`, o: rand(0.5, 0.75).toFixed(2),
+      drift: `${rand(20, 70)}px`, dur: `${rand(40, 70)}s`, delay: `${-rand(0, 70)}s`,
+      flap: `${rand(0.5, 0.9).toFixed(2)}s`,
+    });
+    b.innerHTML = '<svg viewBox="0 0 24 10"><path d="M1 3 Q6 0 12 7 Q18 0 23 3"/></svg>';
+    return b;
+  });
 
   // specks of light floating up through the intro, and again at the end of the page
   const motes = () =>

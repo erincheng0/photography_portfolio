@@ -165,6 +165,36 @@ body::after {
   100% { transform: translate3d(100vw, 0, 0) scale(1, 1); }
 }
 
+/* birds — layers: a few abstract strokes gliding across the ridges, wings slowly beating */
+.ambient.birds { z-index: 1; }   /* above the mist, still behind the photos */
+.bird {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: var(--s);
+  animation: bird-glide var(--dur) linear var(--delay) infinite;
+}
+.bird svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform-origin: 50% 70%;
+  animation: bird-flap var(--flap) ease-in-out infinite alternate;
+}
+.bird path { fill: none; stroke: #46505C; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes bird-glide {
+  0%   { transform: translate3d(-60px, 0, 0); opacity: 0; }
+  8%   { opacity: var(--o); }
+  35%  { transform: translate3d(35vw, calc(var(--drift) * -1), 0); }
+  65%  { transform: translate3d(65vw, calc(var(--drift) * 0.5), 0); }
+  92%  { opacity: var(--o); }
+  100% { transform: translate3d(calc(100vw + 60px), calc(var(--drift) * -0.6), 0); opacity: 0; }
+}
+@keyframes bird-flap {
+  from { transform: scaleY(1); }
+  to   { transform: scaleY(0.5); }
+}
+
 /* light motes — intro and contact: specks of light floating up through the air */
 .mote {
   position: absolute;

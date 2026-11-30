@@ -151,9 +151,14 @@
     glide: "M20 9 C16.5 7.9 11.5 7.6 3.5 9.2 C9.5 10.7 13.2 10.9 16 10.6 C17.4 11.1 18.6 11.5 20 11.5 C21.4 11.5 22.6 11.1 24 10.6 C26.8 10.9 30.5 10.7 36.5 9.2 C28.5 7.6 23.5 7.9 20 9 Z",
     down:  "M20 9.4 C16 9.3 10 10.8 4.5 14 C8.5 13.6 13 12.6 16 11.6 C17.4 11.8 18.6 11.9 20 11.9 C21.4 11.9 22.6 11.8 24 11.6 C27 12.6 31.5 13.6 35.5 14 C30 10.8 24 9.3 20 9.4 Z",
   };
-  ambient(document.getElementById("layers"), "birds", small ? 4 : 9, () => {
+  // spread evenly down the whole section (one bird per band), like the petals
+  const layersEl = document.getElementById("layers");
+  const birdCount = layersEl
+    ? Math.max(8, Math.min(small ? 18 : 28, Math.round(layersEl.offsetHeight / (small ? 190 : 95))))
+    : 0;
+  ambient(layersEl, "birds", birdCount, (i) => {
     const b = el("bird", {
-      y: `${rand(6, 85)}%`, s: `${rand(30, 46)}px`, o: rand(0.45, 0.7).toFixed(2),
+      y: `${(((i + rand(0.15, 0.85)) / birdCount) * 96 + 2).toFixed(1)}%`, s: `${rand(30, 46)}px`, o: rand(0.45, 0.7).toFixed(2),
       drift: `${rand(20, 70)}px`, dur: `${rand(40, 70)}s`, delay: `${-rand(0, 70)}s`,
       tilt: `${rand(-6, 6).toFixed(1)}deg`,
     });

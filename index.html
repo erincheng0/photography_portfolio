@@ -16,7 +16,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Karla:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <noscript><style>.reveal, .frame__btn img { opacity: 1 !important; transform: none !important; }</style></noscript>
+  <script>
+    // Hide-then-reveal only when the site's script really runs.
+    // If script.js is blocked (some previews do this), show everything after 2.5s.
+    document.documentElement.classList.add("js");
+    setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove("js"); }, 2500);
+  </script>
 </head>
 
 <body data-tone="intro">

@@ -2,6 +2,7 @@
    Small, dependency-free script: reveals, tone shifts, menu, slow scroll, lightbox. */
 
 (() => {
+  window.__siteReady = true;
   const body = document.body;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -24,7 +25,7 @@
         revealer.unobserve(entry.target);
       });
     },
-    { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
+    { rootMargin: "0px 0px -4% 0px", threshold: 0.04 }
   );
   document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
 
@@ -101,7 +102,7 @@
     });
   });
 
-  /* ---------- ambient details: petals, mist, birds, light motes ---------- */
+  /* ---------- ambient details: petals, mist, light motes ---------- */
   const rand = (a, b) => a + Math.random() * (b - a);
   const small = window.innerWidth < 760;
 
@@ -142,17 +143,7 @@
     })
   );
 
-  // a few birds gliding over "the dense city"
-  ambient(document.getElementById("dense-city"), "birds", small ? 3 : 5, () => {
-    const b = el("bird", {
-      y: `${rand(4, 70)}%`, s: `${rand(14, 24)}px`, dur: `${rand(38, 65)}s`,
-      delay: `${-rand(0, 65)}s`, flap: `${rand(0.45, 0.75).toFixed(2)}s`,
-    });
-    b.innerHTML = '<svg viewBox="0 0 24 10"><path d="M1 3 Q6 0 12 7 Q18 0 23 3"/></svg>';
-    return b;
-  });
-
-  // specks of light floating up through the intro and about
+  // specks of light floating up through the intro
   const motes = () =>
     el("mote", {
       x: `${rand(0, 100)}%`, s: `${rand(5, 11)}px`, o: rand(0.6, 1).toFixed(2),
@@ -160,7 +151,6 @@
       dur: `${rand(14, 26)}s`, delay: `${-rand(0, 26)}s`,
     });
   ambient(document.querySelector(".intro"), "motes", small ? 10 : 18, motes);
-  ambient(document.getElementById("about"), "motes", small ? 6 : 10, motes);
 
   /* ---------- menu ---------- */
   const menu = document.getElementById("menu");

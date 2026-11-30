@@ -31,7 +31,7 @@
   --sans:  "Karla", "Inter", system-ui, sans-serif;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);   /* soft, no snap */
-  --slow: 1.6s;
+  --slow: 0.9s;
 
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --bg: var(--cream);
@@ -162,35 +162,7 @@ body::after {
   to   { transform: translate3d(100vw, 0, 0); }
 }
 
-/* birds — the dense city: a few gliding across, wings gently beating */
-.bird {
-  position: absolute;
-  left: 0;
-  top: var(--y);
-  width: var(--s);
-  animation: bird-glide var(--dur) linear var(--delay) infinite;
-}
-.bird svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-  transform-origin: 50% 70%;
-  animation: bird-flap var(--flap) ease-in-out infinite alternate;
-}
-.bird path { fill: none; stroke: #5D6168; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes bird-glide {
-  0%   { transform: translate3d(-40px, 0, 0); opacity: 0; }
-  6%   { opacity: 0.55; }
-  50%  { transform: translate3d(50vw, -30px, 0); }
-  94%  { opacity: 0.55; }
-  100% { transform: translate3d(calc(100vw + 40px), 10px, 0); opacity: 0; }
-}
-@keyframes bird-flap {
-  from { transform: scaleY(1); }
-  to   { transform: scaleY(0.35); }
-}
-
-/* light motes — intro and about: specks of light floating up through the air */
+/* light motes — intro: specks of light floating up through the air */
 .mote {
   position: absolute;
   bottom: -10px;
@@ -561,10 +533,10 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
 }
 .frame__btn img {
   width: 100%;
-  transform: scale(1.04);
-  opacity: 0;
-  transition: transform 2.4s var(--ease), opacity 1.6s var(--ease), filter 1.2s var(--ease);
+  transition: transform 1.4s var(--ease), opacity 0.9s var(--ease), filter 1.2s var(--ease);
 }
+/* photos start hidden only once the script is running, so they can never get stuck invisible */
+.js .frame__btn img { transform: scale(1.03); opacity: 0; }
 .frame.is-visible .frame__btn img.is-loaded { transform: scale(1); opacity: 1; }
 .frame__btn:hover img { filter: brightness(1.03) saturate(1.04); }
 .frame.is-visible .frame__btn:hover img.is-loaded { transform: scale(1.025); }
@@ -681,9 +653,9 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
 
 /* ---------- reveal on scroll ---------- */
 
-.reveal {
+.js .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(16px);
   transition:
     opacity var(--slow) var(--ease) var(--d, 0ms),
     transform calc(var(--slow) + 0.3s) var(--ease) var(--d, 0ms);

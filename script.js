@@ -101,31 +101,66 @@
     });
   });
 
-  /* ---------- petals drifting through "soft spring" ---------- */
-  const spring = document.getElementById("soft-spring");
-  if (spring && !reduceMotion) {
+  /* ---------- ambient details: petals, mist, birds, light motes ---------- */
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const small = window.innerWidth < 760;
+
+  function ambient(section, kind, count, build) {
+    if (!section || reduceMotion) return;
+    section.classList.add("has-ambient");
     const layer = document.createElement("div");
-    layer.className = "petals";
+    layer.className = `ambient ${kind}`;
     layer.setAttribute("aria-hidden", "true");
-    const count = window.innerWidth < 760 ? 7 : 14;
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement("span");
-      p.className = "petal";
-      p.style.setProperty("--x", `${Math.random() * 100}%`);
-      p.style.setProperty("--s", `${11 + Math.random() * 8}px`);
-      p.style.setProperty("--sway", `${30 + Math.random() * 60}px`);
-      p.style.setProperty("--dur", `${16 + Math.random() * 14}s`);
-      p.style.setProperty("--delay", `${-Math.random() * 30}s`);
-      layer.appendChild(p);
-    }
-    spring.prepend(layer);
-    const setFall = () => layer.style.setProperty("--fall", `${spring.offsetHeight + 40}px`);
-    setFall();
-    window.addEventListener("resize", setFall, { passive: true });
+    for (let i = 0; i < count; i++) layer.appendChild(build(i));
+    section.prepend(layer);
+    const size = () => layer.style.setProperty("--fall", `${section.offsetHeight + 40}px`);
+    size();
+    window.addEventListener("resize", size, { passive: true });
     // only animate while the section is on screen
-    new IntersectionObserver(([e]) => layer.classList.toggle("is-active", e.isIntersecting))
-      .observe(spring);
+    new IntersectionObserver(([e]) => layer.classList.toggle("is-active", e.isIntersecting)).observe(section);
   }
+  const el = (cls, vars) => {
+    const n = document.createElement("span");
+    n.className = cls;
+    Object.entries(vars).forEach(([k, v]) => n.style.setProperty(`--${k}`, v));
+    return n;
+  };
+
+  // petals drifting down through "soft spring"
+  ambient(document.getElementById("soft-spring"), "petals", small ? 7 : 14, () =>
+    el("petal", {
+      x: `${rand(0, 100)}%`, s: `${rand(11, 19)}px`, sway: `${rand(30, 90)}px`,
+      dur: `${rand(16, 30)}s`, delay: `${-rand(0, 30)}s`,
+    })
+  );
+
+  // long soft clouds of mist sliding across "layers"
+  ambient(document.getElementById("layers"), "mists", small ? 3 : 5, () =>
+    el("mist", {
+      y: `${rand(5, 90)}%`, w: `${rand(45, 80)}vw`, h: `${rand(120, 260)}px`,
+      o: rand(0.7, 1).toFixed(2), dur: `${rand(70, 120)}s`, delay: `${-rand(0, 120)}s`,
+    })
+  );
+
+  // a few birds gliding over "the dense city"
+  ambient(document.getElementById("dense-city"), "birds", small ? 3 : 5, () => {
+    const b = el("bird", {
+      y: `${rand(4, 70)}%`, s: `${rand(14, 24)}px`, dur: `${rand(38, 65)}s`,
+      delay: `${-rand(0, 65)}s`, flap: `${rand(0.45, 0.75).toFixed(2)}s`,
+    });
+    b.innerHTML = '<svg viewBox="0 0 24 10"><path d="M1 3 Q6 0 12 7 Q18 0 23 3"/></svg>';
+    return b;
+  });
+
+  // specks of light floating up through the intro and about
+  const motes = () =>
+    el("mote", {
+      x: `${rand(0, 100)}%`, s: `${rand(5, 11)}px`, o: rand(0.6, 1).toFixed(2),
+      sway: `${rand(-60, 60)}px`, rise: `${rand(300, 700)}px`,
+      dur: `${rand(14, 26)}s`, delay: `${-rand(0, 26)}s`,
+    });
+  ambient(document.querySelector(".intro"), "motes", small ? 10 : 18, motes);
+  ambient(document.getElementById("about"), "motes", small ? 6 : 10, motes);
 
   /* ---------- menu ---------- */
   const menu = document.getElementById("menu");

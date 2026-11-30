@@ -111,11 +111,18 @@ body::after {
   100% { transform: translate(0, 0); }
 }
 
-/* ---------- petals: a few drift down through "soft spring" ---------- */
+/* ---------- ambient layers: small living details behind each section ----------
+   Added by script.js. They sit behind the content and only animate while
+   their section is on screen. */
 
-#soft-spring { position: relative; overflow: hidden; }
-#soft-spring > :not(.petals) { position: relative; z-index: 1; }
-.petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.has-ambient { position: relative; overflow: hidden; }
+.has-ambient > :not(.ambient) { position: relative; z-index: 1; }
+.ambient { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ambient > * { animation-play-state: paused !important; }
+.ambient.is-active > *,
+.ambient.is-active > * > * { animation-play-state: running !important; }
+
+/* petals — soft spring */
 .petal {
   position: absolute;
   top: -2rem;
@@ -128,7 +135,6 @@ body::after {
   animation: petal-fall var(--dur) linear var(--delay) infinite;
   animation-play-state: paused;
 }
-.petals.is-active .petal { animation-play-state: running; }
 @keyframes petal-fall {
   0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
   8%   { opacity: 0.7; }
@@ -137,6 +143,78 @@ body::after {
   75%  { transform: translate3d(calc(var(--sway) * 0.8), calc(var(--fall) * 0.75), 0) rotate(260deg); }
   92%  { opacity: 0.55; }
   100% { opacity: 0;    transform: translate3d(0, var(--fall), 0) rotate(340deg); }
+}
+
+/* mist bands — layers: long soft clouds sliding slowly across the ridges */
+.mist {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.75) 45%, rgba(214, 226, 236, 0.35) 70%, transparent);
+  opacity: var(--o);
+  animation: mist-slide var(--dur) linear var(--delay) infinite;
+}
+@keyframes mist-slide {
+  from { transform: translate3d(-100%, 0, 0); }
+  to   { transform: translate3d(100vw, 0, 0); }
+}
+
+/* birds — the dense city: a few gliding across, wings gently beating */
+.bird {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: var(--s);
+  animation: bird-glide var(--dur) linear var(--delay) infinite;
+}
+.bird svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform-origin: 50% 70%;
+  animation: bird-flap var(--flap) ease-in-out infinite alternate;
+}
+.bird path { fill: none; stroke: #5D6168; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes bird-glide {
+  0%   { transform: translate3d(-40px, 0, 0); opacity: 0; }
+  6%   { opacity: 0.55; }
+  50%  { transform: translate3d(50vw, -30px, 0); }
+  94%  { opacity: 0.55; }
+  100% { transform: translate3d(calc(100vw + 40px), 10px, 0); opacity: 0; }
+}
+@keyframes bird-flap {
+  from { transform: scaleY(1); }
+  to   { transform: scaleY(0.35); }
+}
+
+/* light motes — intro and about: specks of light floating up through the air */
+.mote {
+  position: absolute;
+  bottom: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, rgba(255, 255, 255, 0.9) 30%, rgba(127, 154, 176, 0.45) 58%, transparent 72%);
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.85);
+  animation: mote-rise var(--dur) ease-in-out var(--delay) infinite;
+}
+@keyframes mote-rise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: var(--o); }
+  50%  { transform: translate3d(var(--sway), calc(var(--rise) * -0.5), 0); }
+  85%  { opacity: var(--o); }
+  100% { transform: translate3d(calc(var(--sway) * -0.5), calc(var(--rise) * -1), 0); opacity: 0; }
+}
+
+/* the name comes slowly into focus, like haze clearing */
+.intro__name.is-visible { animation: unhaze 2.8s var(--ease) 120ms both; }
+@keyframes unhaze {
+  from { filter: blur(10px); letter-spacing: 0.06em; }
+  to   { filter: blur(0);    letter-spacing: -0.01em; }
 }
 
 body.is-locked { overflow: hidden; }
@@ -708,6 +786,7 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
     animation: none !important;
   }
   .reveal, .frame__btn img { opacity: 1 !important; transform: none !important; }
-  .petals { display: none; }
+  .ambient { display: none; }
+  .intro__name.is-visible { animation: none; }
   body::before, body::after { animation: none; }
 }

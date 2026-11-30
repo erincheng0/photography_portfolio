@@ -178,10 +178,9 @@ body::after {
   display: block;
   width: 100%;
   overflow: visible;
-  transform-origin: 50% 70%;
-  animation: bird-flap var(--flap) ease-in-out infinite alternate;
+  transform: rotate(var(--tilt));
 }
-.bird path { fill: none; stroke: #46505C; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.bird path { fill: #3F4955; }
 @keyframes bird-glide {
   0%   { transform: translate3d(-60px, 0, 0); opacity: 0; }
   8%   { opacity: var(--o); }
@@ -189,10 +188,6 @@ body::after {
   65%  { transform: translate3d(65vw, calc(var(--drift) * 0.5), 0); }
   92%  { opacity: var(--o); }
   100% { transform: translate3d(calc(100vw + 60px), calc(var(--drift) * -0.6), 0); opacity: 0; }
-}
-@keyframes bird-flap {
-  from { transform: scaleY(1); }
-  to   { transform: scaleY(0.5); }
 }
 
 /* light motes — intro and contact: specks of light floating up through the air */
@@ -246,6 +241,9 @@ button {
   outline: 1px solid var(--ink-soft);
   outline-offset: 6px;
 }
+/* phones draw a dark box behind tapped links and buttons; turn that off */
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus:not(:focus-visible) { outline: none; }
 
 ::selection { background: rgba(192, 151, 168, 0.28); }
 
@@ -289,8 +287,13 @@ button {
    name and the menu button instead, once you've scrolled */
 .wordmark,
 .site-header .menu-toggle {
-  padding: 0.45rem 0.95rem;
-  margin: -0.45rem -0.95rem;
+  box-sizing: border-box;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding: 0 0.95rem;
+  margin: -0.6rem -0.95rem;
   border-radius: 999px;
   transition: background-color 0.9s var(--ease), box-shadow 0.9s var(--ease),
               -webkit-backdrop-filter 0.9s var(--ease), backdrop-filter 0.9s var(--ease);
@@ -309,7 +312,7 @@ body.is-scrolled:not(.menu-open) .site-header .menu-toggle {
   font-weight: 400;
   letter-spacing: 0.1em;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.75rem;
 }
 .wordmark__section {

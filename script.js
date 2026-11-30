@@ -139,7 +139,8 @@
   ambient(document.getElementById("layers"), "mists", small ? 3 : 5, () =>
     el("mist", {
       y: `${rand(5, 90)}%`, w: `${rand(45, 80)}vw`, h: `${rand(120, 260)}px`,
-      o: rand(0.7, 1).toFixed(2), dur: `${rand(70, 120)}s`, delay: `${-rand(0, 120)}s`,
+      o: rand(0.35, 0.6).toFixed(2), rise: `${rand(40, 110)}px`,
+      dur: `${rand(40, 65)}s`, delay: `${-rand(0, 65)}s`,
     })
   );
 

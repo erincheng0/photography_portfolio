@@ -153,13 +153,16 @@ body::after {
   width: var(--w);
   height: var(--h);
   border-radius: 50%;
-  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.75) 45%, rgba(214, 226, 236, 0.35) 70%, transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.35) 45%, rgba(214, 226, 236, 0.15) 70%, transparent);
   opacity: var(--o);
   animation: mist-slide var(--dur) linear var(--delay) infinite;
 }
 @keyframes mist-slide {
-  from { transform: translate3d(-100%, 0, 0); }
-  to   { transform: translate3d(100vw, 0, 0); }
+  0%   { transform: translate3d(-100%, 0, 0) scale(1, 1); }
+  25%  { transform: translate3d(-40%, calc(var(--rise) * -0.6), 0) scale(1.1, 1.25); }
+  50%  { transform: translate3d(25vw, calc(var(--rise) * 0.4), 0) scale(1.2, 0.9); }
+  75%  { transform: translate3d(60vw, calc(var(--rise) * -1), 0) scale(1.05, 1.2); }
+  100% { transform: translate3d(100vw, 0, 0) scale(1, 1); }
 }
 
 /* light motes — intro: specks of light floating up through the air */

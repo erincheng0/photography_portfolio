@@ -654,6 +654,13 @@ body.menu-open .menu__foot { opacity: 1; transition-delay: 0.5s; }
 .contact {
   padding: clamp(8rem, 18vw, 16rem) var(--gutter);
   text-align: center;
+  /* fill the screen above the footer, so the About section is fully
+     scrolled away when you reach the bottom of the page */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .contact__eyebrow {
   margin: 0 0 1rem;

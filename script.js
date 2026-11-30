@@ -145,7 +145,7 @@
   );
 
   // a few abstract birds gliding across "layers", above the mist
-  ambient(document.getElementById("layers"), "birds", small ? 2 : 4, () => {
+  ambient(document.getElementById("layers"), "birds", small ? 4 : 9, () => {
     const b = el("bird", {
       y: `${rand(6, 85)}%`, s: `${rand(24, 38)}px`, o: rand(0.5, 0.75).toFixed(2),
       drift: `${rand(20, 70)}px`, dur: `${rand(40, 70)}s`, delay: `${-rand(0, 70)}s`,

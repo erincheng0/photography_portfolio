@@ -1,4 +1,4 @@
-/* Your Name — Photography
+/* Erin Cheng — Photography
    Small, dependency-free script: reveals, tone shifts, menu, slow scroll, lightbox. */
 
 (() => {

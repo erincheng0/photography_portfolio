@@ -6,7 +6,7 @@ A one-page site with no build step: plain HTML, CSS and a small script, and no f
 index.html      the page (intro → layers → soft spring → the dense city → contact)
 styles.css      colours, type, layout, transitions
 script.js       scroll reveals, menu, slow anchor scrolling, lightbox
-vercel.json     clean URLs + long caching for images
+vercel.json     clean URLs; browsers re-check photos so replacements show up
 images/
   layers/       01.jpg … 06.jpg
   soft-spring/  01.jpg … 06.jpg
@@ -71,8 +71,11 @@ vercel          # preview
 vercel --prod   # live
 ```
 
-After deploying, change the `og:image` meta tag in `index.html` to a full URL
-(e.g. `https://yourname.vercel.app/images/soft-spring/01.jpg`) so link previews show a photo.
+Link previews use `og:url` and `og:image` in `index.html`, which point to
+`https://erin-photo-portfolio.vercel.app/`. If the site moves to a new domain, update both.
+
+If you replace a photo but keep its file name, bump the `?v=2` after its name in
+`index.html` (to `?v=3`, and so on) so everyone's browser picks up the new version.
 
 ## Preview locally
 

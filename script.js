@@ -128,7 +128,12 @@
   };
 
   // petals drifting down through "soft spring"
-  ambient(document.getElementById("soft-spring"), "petals", small ? 7 : 14, () =>
+  // density scales with the section's height, so every screen has petals drifting through
+  const springEl = document.getElementById("soft-spring");
+  const petalCount = springEl
+    ? Math.max(20, Math.min(small ? 44 : 75, Math.round(springEl.offsetHeight / (small ? 80 : 38))))
+    : 0;
+  ambient(springEl, "petals", petalCount, () =>
     el("petal", {
       x: `${rand(0, 100)}%`, s: `${rand(11, 19)}px`, sway: `${rand(30, 90)}px`,
       dur: `${rand(16, 30)}s`, delay: `${-rand(0, 30)}s`,
